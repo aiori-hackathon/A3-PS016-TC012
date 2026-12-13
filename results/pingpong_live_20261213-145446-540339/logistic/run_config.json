@@ -1,0 +1,7 @@
+{
+  "controller": "logistic",
+  "command": "scratch/mobi-ho-pp-logistic --numberOfUes=1 --numberOfEnbs=3 --speedKmh=120 --rngSeed=1 --rngRun=11 --disableDl=0 --disableUl=0 --pilotAction=none",
+  "turn_position_m": 160,
+  "speed_kmh": 120,
+  "rng_run": 11
+}

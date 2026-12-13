@@ -3,9 +3,9 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path.home() / "MOBI-HO-Lab/results/final_benchmark_v1"
+ROOT = Path.home() / "MOBI-HO-Lab/results/final_benchmark_speed_30_210"
 POLICIES = ("a3", "rule", "ml")
-SPEEDS = (30, 120)
+SPEEDS = (30, 60, 90, 120, 150, 180, 210)
 RUNS = (11, 12)
 
 def load(path):

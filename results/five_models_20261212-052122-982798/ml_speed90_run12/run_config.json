@@ -1,0 +1,19 @@
+{
+  "controller": "ml",
+  "program": "mobi-ho-rf-live-1bearer",
+  "speed_kmh": 90,
+  "rng_seed": 1,
+  "rng_run": 12,
+  "number_of_ues": 1,
+  "number_of_enbs": 3,
+  "disable_dl": false,
+  "disable_ul": false,
+  "command": [
+    "./ns3",
+    "run",
+    "scratch/mobi-ho-rf-live-1bearer --numberOfUes=1 --numberOfEnbs=3 --speedKmh=90 --rngSeed=1 --rngRun=12 --disableDl=0 --disableUl=0 --pilotAction=none"
+  ],
+  "source_sha256": "0211124d43fd1a4b09532010c18d84ee5f6ddbe480cd929ce662840b443b8543",
+  "model_header_sha256": "1d3b54d19bcef99ed641dd258616a8c72b5167a3b3cd2def80c551aa551fbe6a",
+  "model_status": "exploratory_integration_prototype"
+}

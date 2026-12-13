@@ -1,4 +1,5 @@
 import csv
+from backend.live_timing import calculate_live_timing
 import json
 import shutil
 import subprocess
@@ -16,11 +17,19 @@ NS3 = REPO.parent / "ns-3.46.1"
 OUTPUT = REPO / "backend" / "job_results"
 
 PROGRAMS = {
-    "a3": "mobi-ho-integrated",
-    "rule": "mobi-ho-rf",
-    "ml": "mobi-ho-rf-live",
-    "xgboost": "mobi-ho-xgboost-live",
-    "logistic": "mobi-ho-logistic-live",
+    "a3": "mobi-ho-a3-matched",
+    "rule": "mobi-ho-rf-1bearer",
+    "ml": "mobi-ho-rf-live-1bearer",
+    "xgboost": "mobi-ho-xgboost-live-1bearer",
+    "logistic": "mobi-ho-logistic-live-1bearer",
+}
+
+PINGPONG_PROGRAMS = {
+    "a3": "mobi-ho-pp-a3",
+    "rule": "mobi-ho-pp-rule",
+    "ml": "mobi-ho-pp-ml",
+    "xgboost": "mobi-ho-pp-xgboost",
+    "logistic": "mobi-ho-pp-logistic",
 }
 
 OUTPUT_FILES = (
@@ -43,8 +52,9 @@ class SimulationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     controller: Literal["a3", "rule", "ml", "xgboost", "logistic"]
-    speed_kmh: Literal[30, 120]
+    speed_kmh: Literal[30, 60, 90, 120, 150, 180, 210]
     rng_run: Literal[11, 12]
+    scenario: Literal["normal", "pingpong"] = "normal"
 
 
 def read_csv(path):
@@ -56,7 +66,12 @@ def execute_job(job_id, config):
     folder = OUTPUT / job_id
     folder.mkdir(parents=True, exist_ok=False)
 
-    program = PROGRAMS[config.controller]
+    programs = (
+        PINGPONG_PROGRAMS
+        if config.scenario == "pingpong"
+        else PROGRAMS
+    )
+    program = programs[config.controller]
     options = (
         f"scratch/{program} "
         "--numberOfUes=1 "
@@ -67,7 +82,7 @@ def execute_job(job_id, config):
         "--disableDl=0 "
         "--disableUl=0"
     )
-    if config.controller in {"ml", "xgboost", "logistic"}:
+    if config.controller in ("ml", "xgboost", "logistic"):
         options += " --pilotAction=none"
 
     command = ["./ns3", "run", options]
@@ -112,17 +127,6 @@ def execute_job(job_id, config):
 
             shutil.copy2(source, folder / filename)
 
-        if config.controller in {"xgboost", "logistic"}:
-            decisions = [
-                line for line in completed.stdout.splitlines()
-                if "MODEL AUTONOMOUS" in line or "MODEL REQUEST" in line
-            ]
-            (folder / "model_decisions.log").write_text("\n".join(decisions) + "\n")
-            trace = NS3 / "handovers.csv"
-            if not trace.is_file() or trace.stat().st_mtime < started - 2:
-                raise RuntimeError("Model handover trace missing or stale")
-            shutil.copy2(trace, folder / "handovers.csv")
-
         events = read_csv(folder / "handover_events.csv")
         packets = read_csv(folder / "packets.csv")
 
@@ -139,6 +143,7 @@ def execute_job(job_id, config):
         result = {
             "job_id": job_id,
             "controller": config.controller,
+            "scenario": config.scenario,
             "speed_kmh": config.speed_kmh,
             "rng_run": config.rng_run,
             "ho_starts": starts,
@@ -146,6 +151,12 @@ def execute_job(job_id, config):
             "logged_ho_failures": failures,
             "received_packets_logged": len(packets),
             "handover_events": events,
+            "live_timing": calculate_live_timing(
+                events,
+                packets,
+                completed.stdout + "\n" + completed.stderr,
+                config.controller
+            ),
             "interpretation": (
                 "Logged ns-3 results, not verified "
                 "end-to-end service-failure measurements."
@@ -192,6 +203,7 @@ def create_job(config: SimulationRequest):
             "job_id": job_id,
             "status": "queued",
             "controller": config.controller,
+            "scenario": config.scenario,
             "speed_kmh": config.speed_kmh,
             "rng_run": config.rng_run,
             "result": None,

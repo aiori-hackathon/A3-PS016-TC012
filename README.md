@@ -1,3 +1,13 @@
+## International round update · December 13
+
+The live API supports A3, Rule, Random Forest, XGBoost and Logistic Regression at 30–210 km/h in 30 km/h steps. Use RNG run 11 or 12. POST to /api/jobs with {"controller":"ml","speed_kmh":120,"rng_run":11,"scenario":"pingpong"} and poll GET /api/jobs/{job_id}. The default scenario is normal.
+
+Use a fresh sibling ns-3.46.1 installation. Copy scratch/mobi-ho-a3-matched.cc, scratch/mobi-ho-*-1bearer.cc, scratch/mobi-ho-pp-*.cc and both prototype headers into its scratch directory. Start the API from the repo root with python -m uvicorn backend.main:app --host 127.0.0.1 --port 8016. Start Vite in frontend with VITE_API_BASE_URL=http://127.0.0.1:8016 npm run dev.
+
+The results/five_models_20261212-052122-982798 directory contains 70 equal-load runs with one UE and three cells. For a new run use the five normal programs mapped in backend/simulation_jobs.py with one bearer, seed 1, DL and UL enabled, and --pilotAction=none for ML controllers. The older three-controller runner is a separate experiment. The recorded dashboard uses its legacy export. For the five-controller data see the CSVs and /api/handover-metrics/summary.
+
+133 successful handovers had mean execution time 3.214 ms. Decision timestamps were available for 109. Each ML controller completed 28/28, A3 24/28 and Rule 25/28. These are simulation observations over two RNG runs per speed. In the additional 120 km/h reversal test each controller recorded one return within four seconds. Live job results include live_timing.pingpong. The legacy recorded UI also reports one- and five-second windows.
+
 <div align="center">
 
 # MOBI-HO Lab

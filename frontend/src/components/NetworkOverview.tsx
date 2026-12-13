@@ -67,7 +67,7 @@ export default function NetworkOverview({ runs, summaries, pingpongWindow, onRep
       <Kpi label="Mean throughput" value={throughput?.toFixed(3) ?? "—"} unit="Mbps" detail="Received payload rate" Icon={Gauge} tint="aqua"/>
       <Kpi label="Completed handovers" value={String(totalSuccess)} detail="Successful handover events" Icon={ArrowLeftRight} tint="blue"/>
       <Kpi label="Logged failures" value={String(totalFailures)} detail="Handover attempts" Icon={ShieldCheck} tint="amber"/>
-      <Kpi label="Ping-pong events" value={String(totalPingpong)} detail={`${pingpongWindow} s return window`} Icon={Repeat2} tint="violet"/>
+      <Kpi label="Ping-pong events" value={String(totalPingpong)} detail={`${pingpongWindow} s window · ${runs.reduce((n, r) => n + r.pingpong_1s, 0)} within 1 s`} Icon={Repeat2} tint="violet"/>
     </div>
     {focus && <section className="overview-replay" aria-label="Selected run">
       <div className="block-heading">

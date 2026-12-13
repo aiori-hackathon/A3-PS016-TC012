@@ -139,7 +139,7 @@ export default function SimulationControl() {
             </select>
           </label>
           <label>UE speed<select value={speed} onChange={e => setSpeed(Number(e.target.value))}>
-            <option value={30}>30 km/h</option><option value={120}>120 km/h</option>
+            {[30, 60, 90, 120, 150, 180, 210].map(s => <option key={s} value={s}>{s} km/h</option>)}
           </select></label>
           <label>RNG run<select value={rngRun} onChange={e => setRngRun(Number(e.target.value))}>
             <option value={11}>Run 11</option><option value={12}>Run 12</option>

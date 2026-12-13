@@ -1,0 +1,30 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+Pilot action: none
+Pilot boundary: 1
+Pilot decision time: -1
+RNG seed: 1
+RNG run: 11
+MOBI-HO Lab - External Handover Controller Test\nCells: 3\nUE speed: 120 km/h\nSimulation duration: 15.5 s\nREGISTERED UE: /NodeList/7/ IMSI=1
+Live RSRP rule controller enabled
+MOBI-HO Lab - Live RSRP Handover Controller
++0.028s /NodeList/7/DeviceList/0/LteUeRrc/ConnectionEstablished UE IMSI 1: connected to CellId 1 with RNTI 1
++0.0399286s /NodeList/4/DeviceList/0/LteEnbRrc/ConnectionEstablished eNB CellId 1: successful connection of UE with IMSI 1 RNTI 1
+MODEL AUTONOMOUS time=3.3 imsi=1 serving=1 candidate=2 delta=0.564991 valid=1 probability=0.897651 action=HANDOVER
+MODEL REQUEST: t=3.3 IMSI=1 source=1 target=2 serving_RSRP=-74.022 target_RSRP=-73.457
++3.301s /NodeList/4/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 1: start handover of UE with IMSI 1 RNTI 1 to CellId 2
++3.305s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 1 with RNTI 1, doing handover to CellId 2
++3.30821s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 2 with RNTI 1
++3.32093s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 2: completed handover of UE with IMSI 1 RNTI 1
+PINGPONG TURN time=4.8
+MODEL AUTONOMOUS time=6.9 imsi=1 serving=2 candidate=1 delta=0.564991 valid=1 probability=0.897651 action=HANDOVER
+MODEL REQUEST: t=6.9 IMSI=1 source=2 target=1 serving_RSRP=-74.022 target_RSRP=-73.457
++6.901s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 2: start handover of UE with IMSI 1 RNTI 1 to CellId 1
++6.905s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 2 with RNTI 1, doing handover to CellId 1
++6.90821s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 1 with RNTI 2
++6.92093s /NodeList/4/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 1: completed handover of UE with IMSI 1 RNTI 2
+PINGPONG STOP time=9.6
+Radio rows exported: 231,rejected snapshots: 0
+

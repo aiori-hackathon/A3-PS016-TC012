@@ -39,7 +39,7 @@ export function summarizeControllers(runs: BenchmarkRun[]) {
   const policies = [...new Set([...Object.keys(policyLabels), ...present])];
   return policies.filter(policy => present.has(policy)).map(policy => {
     const selected = runs.filter(run => run.controller === policy);
-    const total = (key: "ho_successes" | "ho_failures" | "pingpong" | "skipped_sequences") =>
+    const total = (key: "ho_successes" | "ho_failures" | "pingpong" | "pingpong_1s" | "skipped_sequences") =>
       selected.reduce((sum, run) => sum + run[key], 0);
     const firstCompletions = selected.flatMap(run => {
       const successes = run.events.filter(event => event.event === "HO_SUCCESS");
@@ -53,6 +53,7 @@ export function summarizeControllers(runs: BenchmarkRun[]) {
       successes: total("ho_successes"),
       failures: total("ho_failures"),
       pingpong: total("pingpong"),
+      pingpong_1s: total("pingpong_1s"),
       skipped: total("skipped_sequences"),
       meanGapCount: average(selected.map(run => run.gaps_over_5ms)),
       meanSkipped: average(selected.map(run => run.skipped_sequences)),
@@ -64,9 +65,9 @@ export function summarizeControllers(runs: BenchmarkRun[]) {
 export type ControllerSummary = ReturnType<typeof summarizeControllers>[number];
 
 export function exportComparison(rows: ControllerSummary[], speed: number, rng: string) {
-  const columns = ["controller", "throughput", "gap", "successes", "failures", "pingpong", "skipped"] as const;
+  const columns = ["controller", "throughput", "gap", "successes", "failures", "pingpong", "pingpong_1s", "skipped"] as const;
   const content = [
-    columns.join(","),
+    columns.map(k => k === "pingpong" ? "pingpong_5s_legacy" : k).join(","),
     ...rows.map(row => columns.map(column => row[column]).join(",")),
   ].join("\n");
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));

@@ -1,0 +1,6 @@
+controller,successful_ho,failed_ho,pingpong_count,pingpong_rate_pct,return_time_ms,execution_ms,dl_gap_ms,ul_gap_ms,received_packets
+a3,2,0,1,50.0,3600.0,3.214,92.0,19.999562,3038
+rule,2,0,1,50.0,3440.0,3.214,99.5,48.999,3029
+ml,2,0,1,50.0,3600.0,3.214,29.0,15.0,3088
+xgboost,2,0,1,50.0,3600.0,3.214,29.0,15.0,3088
+logistic,2,0,1,50.0,3600.0,3.214,29.0,15.0,3088
