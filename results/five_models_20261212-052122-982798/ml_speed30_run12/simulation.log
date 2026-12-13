@@ -1,0 +1,32 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+Pilot action: none
+Pilot boundary: 1
+Pilot decision time: -1
+RNG seed: 1
+RNG run: 12
+MOBI-HO Lab - External Handover Controller Test\nCells: 3\nUE speed: 30 km/h\nSimulation duration: 56 s\nREGISTERED UE: /NodeList/7/ IMSI=1
+Live RSRP rule controller enabled
+MOBI-HO Lab - Live RSRP Handover Controller
++0.028s /NodeList/7/DeviceList/0/LteUeRrc/ConnectionEstablished UE IMSI 1: connected to CellId 1 with RNTI 1
++0.0399286s /NodeList/4/DeviceList/0/LteEnbRrc/ConnectionEstablished eNB CellId 1: successful connection of UE with IMSI 1 RNTI 1
+RF AUTONOMOUS time=12.3 imsi=1 serving=1 candidate=2 delta=0.141152 valid=1 probability=0.463215 action=STAY
+RF AUTONOMOUS time=12.5 imsi=1 serving=1 candidate=2 delta=0.430774 valid=1 probability=0.463215 action=STAY
+RF AUTONOMOUS time=12.7 imsi=1 serving=1 candidate=2 delta=0.720635 valid=1 probability=0.846427 action=HANDOVER
+RF CONTROLLER: t=12.7 IMSI=1 source=1 target=2 serving_RSRP=-74.0985 target_RSRP=-73.3778
++12.701s /NodeList/4/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 1: start handover of UE with IMSI 1 RNTI 1 to CellId 2
++12.705s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 1 with RNTI 1, doing handover to CellId 2
++12.7082s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 2 with RNTI 1
++12.7209s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 2: completed handover of UE with IMSI 1 RNTI 1
+RF AUTONOMOUS time=36.3 imsi=1 serving=2 candidate=3 delta=0.141152 valid=1 probability=0.463215 action=STAY
+RF AUTONOMOUS time=36.5 imsi=1 serving=2 candidate=3 delta=0.430774 valid=1 probability=0.463215 action=STAY
+RF AUTONOMOUS time=36.7 imsi=1 serving=2 candidate=3 delta=0.720635 valid=1 probability=0.846427 action=HANDOVER
+RF CONTROLLER: t=36.7 IMSI=1 source=2 target=3 serving_RSRP=-74.0985 target_RSRP=-73.3778
++36.701s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 2: start handover of UE with IMSI 1 RNTI 1 to CellId 3
++36.705s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 2 with RNTI 1, doing handover to CellId 3
++36.7082s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 3 with RNTI 1
++36.7209s /NodeList/6/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 3: completed handover of UE with IMSI 1 RNTI 1
+Radio rows exported: 840,rejected snapshots: 0
+

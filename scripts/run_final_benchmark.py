@@ -110,18 +110,18 @@ def run_case(output_root, policy, speed, run):
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "--smoke", action="store_true",
-    help="Three-controller test at 30 km/h, run 11"
+    help="Three-controller test at 210 km/h, run 11"
 )
 args = parser.parse_args()
 
 if args.smoke:
-    output = BASE / "results/final_benchmark_smoke"
-    scenarios = [(30, 11)]
+    output = BASE / "results/speed_210_smoke"
+    scenarios = [(210, 11)]
 else:
-    output = BASE / "results/final_benchmark_v1"
+    output = BASE / "results/final_benchmark_speed_30_210"
     scenarios = [
         (speed, run)
-        for speed in (30, 120)
+        for speed in (30, 60, 90, 120, 150, 180, 210)
         for run in (11, 12)
     ]
 

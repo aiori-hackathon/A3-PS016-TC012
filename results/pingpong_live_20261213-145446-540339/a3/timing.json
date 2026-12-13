@@ -1,0 +1,101 @@
+{
+  "timed_handovers": 2,
+  "logged_failures": 0,
+  "mean_execution_ms": 3.214,
+  "min_execution_ms": 3.214,
+  "max_execution_ms": 3.214,
+  "p95_execution_ms": 3.214,
+  "mean_decision_delay_ms": null,
+  "mean_decision_to_completion_ms": null,
+  "matched_decisions": 0,
+  "mean_dl_gap_ms": 92.0,
+  "mean_ul_gap_ms": 19.999562,
+  "p95_dl_gap_ms": 102.0,
+  "p95_ul_gap_ms": 30.0,
+  "nominal_packet_interval_ms": 10,
+  "decision_matching_window_ms": 200,
+  "unmatched_successes": 0,
+  "unmatched_failures": 0,
+  "incomplete_starts": 0,
+  "missing_gap_measurements": 0,
+  "pingpong": {
+    "window_s": 4.0,
+    "successful_handovers": 2,
+    "eligible_pairs": 1,
+    "pingpong_count": 1,
+    "pingpong_detected": true,
+    "pingpong_rate_pct": 50.0,
+    "reversal_pair_rate_pct": 100.0,
+    "mean_return_ms": 3600.0,
+    "min_return_ms": 3600.0,
+    "max_return_ms": 3600.0,
+    "events": [
+      {
+        "imsi": "1",
+        "first_cell": "1",
+        "intermediate_cell": "2",
+        "return_cell": "1",
+        "first_success_time_s": 4.271214,
+        "return_success_time_s": 7.871214,
+        "elapsed_s": 3.6,
+        "elapsed_ms": 3600.0
+      }
+    ]
+  },
+  "events": [
+    {
+      "imsi": "1",
+      "source_cell": "1",
+      "target_cell": "2",
+      "decision_time_s": null,
+      "start_time_s": 4.268,
+      "completion_time_s": 4.271214,
+      "execution_ms": 3.214,
+      "decision_to_start_ms": null,
+      "decision_to_completion_ms": null,
+      "packet_measurements": [
+        {
+          "direction": "DL",
+          "flow_id": "ue1_dl_b0",
+          "max_reception_gap_ms": 82.0,
+          "excess_gap_ms": 72.0,
+          "packets_during_ho": 0
+        },
+        {
+          "direction": "UL",
+          "flow_id": "ue1_ul_b0",
+          "max_reception_gap_ms": 30.0,
+          "excess_gap_ms": 20.0,
+          "packets_during_ho": 0
+        }
+      ]
+    },
+    {
+      "imsi": "1",
+      "source_cell": "2",
+      "target_cell": "1",
+      "decision_time_s": null,
+      "start_time_s": 7.868,
+      "completion_time_s": 7.871214,
+      "execution_ms": 3.214,
+      "decision_to_start_ms": null,
+      "decision_to_completion_ms": null,
+      "packet_measurements": [
+        {
+          "direction": "DL",
+          "flow_id": "ue1_dl_b0",
+          "max_reception_gap_ms": 102.0,
+          "excess_gap_ms": 92.0,
+          "packets_during_ho": 0
+        },
+        {
+          "direction": "UL",
+          "flow_id": "ue1_ul_b0",
+          "max_reception_gap_ms": 9.999125,
+          "excess_gap_ms": 0.0,
+          "packets_during_ho": 0
+        }
+      ]
+    }
+  ]
+}

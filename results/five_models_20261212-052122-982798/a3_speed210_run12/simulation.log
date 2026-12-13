@@ -1,0 +1,19 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+RNG seed: 1
+RNG run: 12
+MOBI-HO Lab A3-RSRP Baseline\nCells: 3\nUE speed: 210 km/h\nSimulation duration: 9.71429 s\nREGISTERED UE: /NodeList/7/ IMSI=1
++0.028s /NodeList/7/DeviceList/0/LteUeRrc/ConnectionEstablished UE IMSI 1: connected to CellId 1 with RNTI 1
++0.0399286s /NodeList/4/DeviceList/0/LteEnbRrc/ConnectionEstablished eNB CellId 1: successful connection of UE with IMSI 1 RNTI 1
++2.67593s /NodeList/4/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 1: start handover of UE with IMSI 1 RNTI 1 to CellId 2
++2.821s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 1 with RNTI 1, doing handover to CellId 2
++2.82421s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 2 with RNTI 1
++2.83593s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 2: completed handover of UE with IMSI 1 RNTI 1
++6.06693s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 2: start handover of UE with IMSI 1 RNTI 1 to CellId 3
++6.26693s /NodeList/6/DeviceList/0/LteEnbRrc/HandoverFailureJoining eNB CellId 1 IMSI 1 RNTI 3 handover failure
++6.428s /NodeList/7/DeviceList/0/LteUeRrc/ConnectionEstablished UE IMSI 1: connected to CellId 3 with RNTI 2
++6.43993s /NodeList/6/DeviceList/0/LteEnbRrc/ConnectionEstablished eNB CellId 3: successful connection of UE with IMSI 1 RNTI 2
+Radio rows exported: 141,rejected snapshots: 1
+

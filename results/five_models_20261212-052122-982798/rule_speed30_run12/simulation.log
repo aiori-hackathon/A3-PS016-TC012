@@ -1,0 +1,23 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+RNG seed: 1
+RNG run: 12
+MOBI-HO Lab - External Handover Controller Test\nCells: 3\nUE speed: 30 km/h\nSimulation duration: 56 s\nREGISTERED UE: /NodeList/7/ IMSI=1
+Live RSRP rule controller enabled
+MOBI-HO Lab - Live RSRP Handover Controller
++0.028s /NodeList/7/DeviceList/0/LteUeRrc/ConnectionEstablished UE IMSI 1: connected to CellId 1 with RNTI 1
++0.0399286s /NodeList/4/DeviceList/0/LteEnbRrc/ConnectionEstablished eNB CellId 1: successful connection of UE with IMSI 1 RNTI 1
+RULE CONTROLLER: t=14.9 IMSI=1 source=1 target=2 serving_RSRP=-75.5069 target_RSRP=-71.5339
++14.901s /NodeList/4/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 1: start handover of UE with IMSI 1 RNTI 1 to CellId 2
++14.905s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 1 with RNTI 1, doing handover to CellId 2
++14.9082s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 2 with RNTI 1
++14.9209s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 2: completed handover of UE with IMSI 1 RNTI 1
+RULE CONTROLLER: t=38.7 IMSI=1 source=2 target=3 serving_RSRP=-75.3879 target_RSRP=-71.7187
++38.701s /NodeList/5/DeviceList/0/LteEnbRrc/HandoverStart eNB CellId 2: start handover of UE with IMSI 1 RNTI 1 to CellId 3
++38.705s /NodeList/7/DeviceList/0/LteUeRrc/HandoverStart UE IMSI 1: previously connected to CellId 2 with RNTI 1, doing handover to CellId 3
++38.7082s /NodeList/7/DeviceList/0/LteUeRrc/HandoverEndOk UE IMSI 1: successful handover to CellId 3 with RNTI 1
++38.7209s /NodeList/6/DeviceList/0/LteEnbRrc/HandoverEndOk eNB CellId 3: completed handover of UE with IMSI 1 RNTI 1
+Radio rows exported: 840,rejected snapshots: 0
+
