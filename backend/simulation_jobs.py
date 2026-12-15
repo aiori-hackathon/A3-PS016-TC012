@@ -54,8 +54,45 @@ class SimulationRequest(BaseModel):
 
     controller: Literal["a3", "rule", "ml", "xgboost", "logistic"]
     speed_kmh: Literal[30, 60, 90, 120, 150, 180, 210]
-    rng_run: Literal[11, 12]
-    scenario: Literal["normal", "pingpong"] = "normal"
+    rng_run: Literal[11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    scenario: Literal["normal", "pingpong", "scalability"] = "normal"
+    cells: Literal[3, 5] = 3
+    ues: Literal[1, 5, 10] = 1
+    ul_rb: Literal[25, 100] | None = None
+    rrc_mode: Literal["ideal", "real"] | None = None
+
+
+import math
+def tracks(rows):
+    out={}
+    for r in rows:
+        point=[float(r['time_s']),float(r['x_m'])]
+        if not all(map(math.isfinite,point)):
+            raise ValueError('Invalid mobility trace')
+        out.setdefault(str(r['imsi']),[]).append(point)
+    for points in out.values():
+        points.sort()
+    return out
+
+def scale_stats(events, packets, config):
+    from collections import Counter
+    counts = Counter((p["imsi"], p["direction"]) for p in packets)
+    users = []
+    for i in range(1, config.ues + 1):
+        key = str(i)
+        rows = [e for e in events if e["imsi"] == key]
+        kinds = Counter(e["event"] for e in rows)
+        path = [e["cell_id"] for e in rows
+                if e["event"] in ("CONNECTION_ESTABLISHED", "HO_SUCCESS")]
+        users.append(dict(imsi=key, cells=path, dl_rx=counts[key,"DL"],
+                          ul_rx=counts[key,"UL"], ho_success=kinds["HO_SUCCESS"],
+                          ho_failure=kinds["HO_FAILURE"],
+                          connections=kinds["CONNECTION_ESTABLISHED"]))
+    return dict(cells=config.cells, ues=config.ues, dl_rb=100, ul_rb=config.ul_rb or 100,
+                rrc_mode=config.rrc_mode or "ideal", per_ue=users,
+                reached_final_cell=sum(str(config.cells) in u["cells"] for u in users),
+                reconnections=sum(max(0,u["connections"]-1) for u in users),
+                active_directions=sum(u[k] > 0 for u in users for k in ("dl_rx","ul_rx")))
 
 
 def read_csv(path):
@@ -72,11 +109,12 @@ def execute_job(job_id, config):
         if config.scenario == "pingpong"
         else PROGRAMS
     )
-    program = programs[config.controller]
+    scale = config.scenario == "scalability"
+    program = f"mobi-ho-scale-v2-{config.controller}" if scale else programs[config.controller]
     options = (
         f"scratch/{program} "
-        "--numberOfUes=1 "
-        "--numberOfEnbs=3 "
+        f"--numberOfUes={config.ues} "
+        f"--numberOfEnbs={config.cells} "
         f"--speedKmh={config.speed_kmh} "
         "--rngSeed=1 "
         f"--rngRun={config.rng_run} "
@@ -86,7 +124,12 @@ def execute_job(job_id, config):
     if config.controller in ("ml", "xgboost", "logistic"):
         options += " --pilotAction=none"
 
+    if scale:
+        ideal = "false" if config.rrc_mode == "real" else "true"
+        options += f" --ns3::LteHelper::UseIdealRrc={ideal} --ns3::LteEnbNetDevice::DlBandwidth=100 --ns3::LteEnbNetDevice::UlBandwidth={config.ul_rb or 100}"
     command = ["./ns3", "run", options]
+    if scale:
+        command.extend(["--cwd", str(folder)])
 
     try:
         jobs[job_id]["status"] = "running"
@@ -102,7 +145,7 @@ def execute_job(job_id, config):
             cwd=NS3,
             capture_output=True,
             text=True,
-            timeout=TIMEOUT_SECONDS,
+            timeout=1800 if scale else TIMEOUT_SECONDS,
             check=False,
         )
 
@@ -117,7 +160,7 @@ def execute_job(job_id, config):
 
         started = jobs[job_id]["started_at"]
         for filename in OUTPUT_FILES:
-            source = NS3 / filename
+            source = (folder if scale else NS3) / filename
             if not source.is_file():
                 raise RuntimeError(f"Missing output: {filename}")
 
@@ -126,7 +169,8 @@ def execute_job(job_id, config):
                     f"Output not refreshed: {filename}"
                 )
 
-            shutil.copy2(source, folder / filename)
+            if not scale:
+                shutil.copy2(source, folder / filename)
 
         events = read_csv(folder / "handover_events.csv")
         packets = read_csv(folder / "packets.csv")
@@ -165,6 +209,9 @@ def execute_job(job_id, config):
             ),
         }
 
+        if scale:
+            result["scalability"] = scale_stats(events, packets, config)
+            result["replay_tracks"] = tracks(read_csv(folder / "mobility.csv"))
         (folder / "result.json").write_text(
             json.dumps(result, indent=2)
         )
@@ -186,6 +233,11 @@ def execute_job(job_id, config):
 
 @router.post("", status_code=202)
 def create_job(config: SimulationRequest):
+    if config.scenario != "scalability":
+        if config.ul_rb is not None or config.cells != 3 or config.ues != 1 or config.rrc_mode is not None:
+            raise HTTPException(422, "Custom bandwidth, topology or RRC requires scalability")
+    elif config.controller == "a3" and config.ues == 10 and config.rrc_mode == "real":
+        raise HTTPException(422, "A3 with 10 UEs crashes under real RRC. Use ideal RRC.")
     if not lock.acquire(blocking=False):
         raise HTTPException(
             status_code=409,

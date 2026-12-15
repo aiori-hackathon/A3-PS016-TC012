@@ -1,3 +1,4 @@
+import FleetBrowser from "./components/FleetBrowser";
 import { useEffect, useRef, useState } from "react";
 import { Download, Radio, RotateCcw } from "lucide-react";
 import { type Benchmark, exportComparison, summarizeControllers } from "./benchmark";
@@ -30,6 +31,7 @@ export default function App() {
   const [rng, setRng] = useState(11);
   const [allRuns, setAllRuns] = useState(false);
   const [policy, setPolicy] = useState("ml");
+  const [fleet,setFleet]=useState(Boolean(import.meta.env.VITE_API_BASE_URL));
   const [page, setPage] = useState(pageFromHash);
   const [replay, setReplay] = useState({ id: "", time: 0, revision: 0 });
   const mainRef = useRef<HTMLElement>(null);
@@ -64,6 +66,7 @@ export default function App() {
   }
 
   function openReplay(id: string, time = 0) {
+    setFleet(false);
     setReplay(previous => ({ id, time, revision: previous.revision + 1 }));
     navigate("topology");
   }
@@ -83,6 +86,7 @@ export default function App() {
   const filtered = data.runs.filter(r => r.speed_kmh === speed && r.rng_run === runNumber);
   const diagnostics = allRuns ? data.runs : data.runs.filter(r => r.rng_run === runNumber);
   const summaries = summarizeControllers(filtered);
+  const fleetPage=page.id==="overview" || page.id==="topology";
   const hasFilters = ["overview", "comparison", "events"].includes(page.id);
 
   const exportRuns = () => exportComparison(summaries, speed, String(runNumber));
@@ -91,12 +95,18 @@ export default function App() {
     <main className="main" id="workspace-content" ref={mainRef} tabIndex={-1}>
       <div className="content">
         {page.id === "overview" ? <h1 className="sr-only">{page.title}</h1> : <div className="page-heading" key={page.id}>
-          <div><h1>{page.title}</h1>{hasFilters ? <p>Archived ns-3 simulations · {legacy ? "Legacy LTE" : "International LTE · 1 bearer"}</p> : <p>{page.description}</p>}</div>
+          <div><h1>{page.title}</h1>{hasFilters ? <p>Archived ns-3 simulations · {legacy ? "Legacy LTE" : "International LTE · 1 bearer"}</p> : <p>{fleetPage && fleet?"Recorded multi-user LTE mobility":page.description}</p>}</div>
           {page.id === "comparison" &&
             <button className="primary-action export-button" disabled={!filtered.length} onClick={exportRuns}>
               <Download size={15}/>Export CSV
             </button>}
         </div>}
+        {fleetPage && <div className="fleetbar">
+          <button aria-pressed={fleet} onClick={()=>setFleet(true)}>5 cells · 10 UEs</button>
+          <button aria-pressed={!fleet} onClick={()=>setFleet(false)}>Original archive · 3 cells · 1 UE</button>
+          <strong>{fleet?"Scalability replay":"Single-UE replay"}</strong>
+        </div>}
+        {fleetPage && fleet ? <FleetBrowser/> : <>
         {hasFilters && <Monitor exportRuns={exportRuns} runs={filtered} speed={speed} legacy={legacy} legacySpeeds={legacySpeeds}
           legacyError={error} rng={runNumber} numbers={availableRng}
           policy={policy} setPolicy={setPolicy} selectArchive={(isLegacy,value)=>{
@@ -110,6 +120,7 @@ export default function App() {
         {page.id === "topology" && <div>
           <NetworkTwin key={replay.revision} runs={data.runs} initialRunId={replay.id || filtered.find(r=>r.controller===policy)?.id || ""} initialTime={replay.time} visible={page.id === "topology"}/>
         </div>}
+        </>}
         {page.id === "comparison" && <details className="more"><summary>Throughput by speed and controller diagnostics</summary><label className="aggregate"><input type="checkbox" checked={allRuns} onChange={e => setAllRuns(e.target.checked)}/>Include all RNG runs in diagnostics</label>
           <BenchmarkInsights runs={diagnostics} speed={speed} summaries={summarizeControllers(diagnostics.filter(r => r.speed_kmh === speed))}/></details>}
         {page.id === "events" && <Events policy={policy} setPolicy={setPolicy} runs={filtered} onReplay={openReplay}/>}

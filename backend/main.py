@@ -81,3 +81,9 @@ app.include_router(simulation_router)
 from backend.handover_metrics import router as timing_router
 
 app.include_router(timing_router)
+
+from backend.benchmark_routes import register
+register(app)
+
+from backend.fleet_archive import router as fleet_router
+app.include_router(fleet_router)
