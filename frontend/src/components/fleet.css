@@ -1,0 +1,9 @@
+.fleet{margin:18px 0;min-width:0;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.fleet p{color:#b5c3d3;font-size:13px;line-height:1.55}
+.fleetroad{overflow:auto;border:1px solid #283644;border-radius:8px}
+.fleetroad svg{display:block;width:100%;min-width:720px;font:13px system-ui}
+.fleetbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+.fleetbar h3{margin:0 auto 0 0}
+.fleetbar input{min-width:110px;flex:1;accent-color:#64caf9}
+.fleetbar button,.fleetbar select{background:#18222e;border:1px solid #374b61;border-radius:6px;padding:7px 10px;color:#eef5fc;font-size:12px;cursor:pointer}
+.fleetbar button:hover{border-color:#64caf9}
