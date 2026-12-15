@@ -56,10 +56,10 @@ export default function DonutBreakdown({
               </Pie>
               <Tooltip
                 contentStyle={{
-                  background: "#1e252e",
-                  border: "1px solid #455365",
+                  background: "var(--surface)",
+                  border: "1px solid var(--line-strong)",
                   borderRadius: 6,
-                  color: "#f4f7fb",
+                  color: "var(--text)",
                 }}
               />
             </PieChart>

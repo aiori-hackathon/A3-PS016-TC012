@@ -12,7 +12,7 @@ type Props = {
 function Brand() {
   return <div className="brand">
     <span className="brand-icon" aria-hidden="true"><Radio size={25} strokeWidth={2.1}/></span>
-    <span><strong>MOBI-HO <em>Lab</em></strong><small>AIORI-3 / PS-016</small></span>
+    <span><strong>Mobi-HO <em>Lab</em></strong></span>
   </div>;
 }
 
@@ -68,7 +68,7 @@ export default function WorkspaceNav({ page, navigate, apiConnected, runCount }:
       </nav>
       <div className="sidebar-bottom">
         <div className="archive-icon"><Database size={17}/></div>
-        <div><strong>Benchmark archive</strong><small>{runCount} recorded runs</small></div>
+        <div><strong>ns-3 archive</strong><small>{runCount} recorded runs</small></div>
       </div>
     </aside>
     <header className="topbar">
@@ -78,7 +78,9 @@ export default function WorkspaceNav({ page, navigate, apiConnected, runCount }:
         <button className="page-search" onClick={openSearch} aria-label="Search pages">
           <Search size={15}/><span>Search pages</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd>
         </button>
-        <span className="source-status"><i/>{apiConnected ? "API connected" : "Recorded mode"}</span>
+        <span className="source-status" title={apiConnected ? "API connected" : "Local archive"}>
+          <Database size={15}/>{["overview","comparison","events","topology"].includes(page.id) ? "ns-3 archive" : apiConnected ? "API connected" : "Local archive"}
+        </span>
       </div>
     </header>
     <dialog className="page-dialog" ref={dialog} aria-labelledby="page-picker-title"

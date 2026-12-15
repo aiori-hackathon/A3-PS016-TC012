@@ -1,6 +1,6 @@
+import { loadRecordedData } from "../recordedData";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Binary, BookOpen, ChartBar, ChevronDown, Cpu, Grid2X2, Layers3, LoaderCircle, SlidersHorizontal } from "lucide-react";
-import PrototypeComparison from "./PrototypeComparison";
 import "./inspection.css";
 
 type Metrics = {
@@ -71,11 +71,8 @@ export default function ModelEvaluation() {
   const [request, setRequest] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
-    fetch(`${import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"}/api/model-evaluation`, { signal: abort.signal })
-      .then(response => {
-        if (!response.ok) throw new Error(`Report returned HTTP ${response.status}.`);
-        return response.json() as Promise<ModelReport>;
-      })
+    loadRecordedData<ModelReport>("model-evaluation", abort.signal)
+      .then(result => result.data)
       .then(setReport)
       .catch((err: unknown) => { if (!abort.signal.aborted) setError(err instanceof Error ? err.message : String(err)); });
     return () => abort.abort();
@@ -95,7 +92,6 @@ export default function ModelEvaluation() {
   const total = stay + handover;
   const inputs = Object.entries(report.input_ranges);
   return <div className="inspection-pages model-evaluation">
-    <PrototypeComparison/>
     <div className="inspect-notice"><BookOpen size={17}/><div>
       <strong>Random Forest · training-set evaluation</strong>
       <p>These scores describe the {report.training_rows} observations used to fit the prototype.
