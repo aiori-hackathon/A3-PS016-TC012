@@ -1,0 +1,378 @@
+{
+  "source": "https://github.com/aiori-hackathon/A3-PS016-TC012/tree/feature/international-backend/results/five_models_20261212-052122-982798",
+  "description": "One-bearer decision archive. Git blob IDs refer to simulation.log, run_config.json and handover_events.csv. Only AUTONOMOUS recommendations are included. HANDOVER rows link to the next HO_SUCCESS for that target.",
+  "runs": {
+    "logistic_speed30_run11": {
+      "log": "41d726bd1c449144b6c5d28980fcc8b610aab932",
+      "config": "86795c84d1eb9005d3d0c2cd497ed04a72add5a5",
+      "events": "c26236997a1f2b0788a481ce7204bde6829940f3",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.855018,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.308214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.855018,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.308214
+        }
+      ]
+    },
+    "ml_speed30_run11": {
+      "log": "14077fccd87f354fe1907fdc59db6330116277b8",
+      "config": "79392c1b9b4342274b89f9e7d1dcd8272e565f84",
+      "events": "b0553f8527727622bdc918057725ebea7d45c947",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 12.5,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.430774,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 12.7,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.720635,
+          "handover_score": 0.846427,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.708214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 36.5,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.430774,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 36.7,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.720635,
+          "handover_score": 0.846427,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.708214
+        }
+      ]
+    },
+    "xgboost_speed30_run11": {
+      "log": "15b695939508188fe779941c4042ee51aaeee31f",
+      "config": "863c160fa6d66a4f44b4d063d2545d36dfff5984",
+      "events": "c26236997a1f2b0788a481ce7204bde6829940f3",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.731719,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.308214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.731719,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.308214
+        }
+      ]
+    },
+    "ml_speed30_run12": {
+      "log": "a825cb606c9f65d385e77d36737244fd82359b01",
+      "config": "5da0628547312b0b76592d25f2abfa037adc97d2",
+      "events": "b0553f8527727622bdc918057725ebea7d45c947",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 12.5,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.430774,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 12.7,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.720635,
+          "handover_score": 0.846427,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.708214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 36.5,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.430774,
+          "handover_score": 0.463215,
+          "action": "STAY",
+          "ho_completed_at_s": null
+        },
+        {
+          "time_s": 36.7,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.720635,
+          "handover_score": 0.846427,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.708214
+        }
+      ]
+    },
+    "xgboost_speed30_run12": {
+      "log": "247682a4bc61bd188205f80e2861d1bcc10b4eba",
+      "config": "faf8b17870154703b25ae5962e687dcca47a6229",
+      "events": "c26236997a1f2b0788a481ce7204bde6829940f3",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.731719,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.308214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.731719,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.308214
+        }
+      ]
+    },
+    "logistic_speed30_run12": {
+      "log": "3b84db1c2179c84e74fe2dff220eb3007a5bb7fa",
+      "config": "60c8c93a7ceed3ddffea4e8ffb222af703ae52f3",
+      "events": "c26236997a1f2b0788a481ce7204bde6829940f3",
+      "rows": [
+        {
+          "time_s": 12.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.855018,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 12.308214
+        },
+        {
+          "time_s": 36.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.141152,
+          "handover_score": 0.855018,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 36.308214
+        }
+      ]
+    },
+    "ml_speed120_run11": {
+      "log": "12608362d2b6beb5c9b0f26017bf9e0f4a675274",
+      "config": "e7b90611e1cfe5db067cd5ce2660f39e9515dfbf",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.980888,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.980888,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    },
+    "logistic_speed120_run11": {
+      "log": "b37ba7660aa3432f997d5e33f5e4122e9f394c65",
+      "config": "d69c977f46f1b31aa64ba4b43834f350045edb0f",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.94095,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.94095,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    },
+    "xgboost_speed120_run11": {
+      "log": "8dc69b71ee5edf53555768dc727f65f450051e99",
+      "config": "c2494d0a21054a8941421c49b8749c55434c1f79",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.897651,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.897651,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    },
+    "logistic_speed120_run12": {
+      "log": "3bd39f2668c5d8b9fa42148a4c2445a817a3bd9a",
+      "config": "4958bdf3f870efe630f5a292a1888c062310f628",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.94095,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.94095,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    },
+    "ml_speed120_run12": {
+      "log": "49c02b9e96ea3813fb33df5d67c904f7663dbd47",
+      "config": "b65e944a9fd7e4683c68980639de6d01de2605b3",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.980888,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.980888,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    },
+    "xgboost_speed120_run12": {
+      "log": "7caf16c907740a30990943458102ae3d5fe14fc6",
+      "config": "a567fc8f26d37d78fe40d7b2835037c8690f45cc",
+      "events": "b1eb4b341b3f05062d0a172af425857e49977423",
+      "rows": [
+        {
+          "time_s": 3.3,
+          "serving_cell": 1,
+          "candidate_cell": 2,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.897651,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 3.308214
+        },
+        {
+          "time_s": 9.3,
+          "serving_cell": 2,
+          "candidate_cell": 3,
+          "rsrp_delta_db": 0.564991,
+          "handover_score": 0.897651,
+          "action": "HANDOVER",
+          "ho_completed_at_s": 9.308214
+        }
+      ]
+    }
+  }
+}

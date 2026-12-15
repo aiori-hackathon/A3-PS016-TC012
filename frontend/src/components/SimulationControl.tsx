@@ -1,11 +1,25 @@
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Clock3, LoaderCircle, Play, RadioTower, Server, Settings2, Terminal, Unplug } from "lucide-react";
+import { internationalSpeeds } from "../international";
 import { controllerName } from "./recordedReplay";
 import "./inspection.css";
+import { DecisionLedger, type Decision } from "./DecisionLedger";
 
 type Controller = "a3" | "rule" | "ml" | "xgboost" | "logistic";
 type JobStatus = "queued" | "running" | "completed" | "failed";
+type Scenario = "normal" | "pingpong";
+type Timing = {
+  timed_handovers:number;
+  matched_decisions:number;
+  mean_execution_ms:number|null;
+  mean_decision_to_completion_ms:number|null;
+  mean_dl_gap_ms:number|null;
+  mean_ul_gap_ms:number|null;
+  pingpong:{pingpong_count:number;mean_return_ms:number|null};
+};
 type JobResult = {
+  scenario?:Scenario;
+  live_timing?:Timing;
   controller: Controller;
   speed_kmh: number;
   rng_run: number;
@@ -13,6 +27,7 @@ type JobResult = {
   ho_successes: number;
   logged_ho_failures: number;
   received_packets_logged: number;
+  model_decisions?: Decision[];
   handover_events: { time_s: string; imsi: string; cell_id: string; event: string; target_cell_id: string }[];
 };
 type Job = {
@@ -27,18 +42,41 @@ const jobTitles: Record<JobStatus, string> = {
   queued: "Job queued", running: "Simulation running", completed: "Simulation completed", failed: "Simulation failed",
 };
 
+function TimingResults({timing:t}:{timing:Timing}) {
+  const ms=(value:number|null)=>value==null?"Unavailable":value.toFixed(3)+" ms";
+  return <section className="models">
+    <h3>Handover timing</h3>
+    <p>{t.timed_handovers} timed handovers · {t.matched_decisions} matched decision timestamps</p>
+    <div className="table-scroll"><table><thead><tr>
+      <th>Mean radio duration</th><th>Decision to completion</th><th>Mean DL gap</th><th>Mean UL gap</th>
+    </tr></thead><tbody><tr>
+      <td>{ms(t.mean_execution_ms)}</td><td>{ms(t.mean_decision_to_completion_ms)}</td>
+      <td>{ms(t.mean_dl_gap_ms)}</td><td>{ms(t.mean_ul_gap_ms)}</td>
+    </tr></tbody></table></div>
+    <p>DL and UL use the maximum raw packet spacing around each handover, averaged by direction.</p>
+    <p>Returns within 4 s · {t.pingpong.pingpong_count}
+      {t.pingpong.mean_return_ms!=null && " · Mean return time "+ms(t.pingpong.mean_return_ms)}</p>
+  </section>;
+}
+
 function JobOutput({ result }: { result: JobResult }) {
   const metrics = [
     ["Handover starts", result.ho_starts], ["Completed handovers", result.ho_successes],
     ["Logged HO failures", result.logged_ho_failures], ["Received packet records", result.received_packets_logged],
   ] as const;
   return <section className="inspect-card sim-output">
-    <div className="inspect-head"><h2><ArrowLeftRight size={17}/>Job results</h2>
-      <span className="inspect-aside">{result.controller === "xgboost" ? "XGBoost" : result.controller === "logistic" ? "Logistic Regression" : controllerName[result.controller]} · {result.speed_kmh} km/h · Run {result.rng_run}</span>
+    <div className="inspect-head"><h2><ArrowLeftRight size={17}/>UI-launched ns-3 results</h2>
+      <span className="inspect-aside">{result.controller === "xgboost" ? "XGBoost" : result.controller === "logistic" ? "Logistic Regression" : controllerName[result.controller]} · {result.speed_kmh} km/h · Run {result.rng_run} · {result.scenario==="pingpong"?"Reversal":"Normal"}</span>
     </div>
     <div className="sim-metrics">
       {metrics.map(([name, value]) => <div key={name}><span>{name}</span><strong>{value.toLocaleString()}</strong></div>)}
     </div>
+    {result.live_timing && <TimingResults timing={result.live_timing}/>}
+    {["ml","xgboost","logistic"].includes(result.controller) && <section className="models">
+      <h3>Logged model decisions</h3>
+      {result.model_decisions?.length ? <DecisionLedger rows={result.model_decisions}/> :
+        <p>The server returned no individual model scores for this job. See the event log for outcomes.</p>}
+    </section>}
     <details className="inspect-details">
       <summary>Recorded events <span>{result.handover_events.length} entries <ChevronDown size={14}/></span></summary>
       {result.handover_events.length ? <div className="inspect-table-wrap" role="region" aria-label="Live job handover events" tabIndex={0}><table>
@@ -54,6 +92,23 @@ function JobOutput({ result }: { result: JobResult }) {
 export default function SimulationControl() {
   const [controller, setController] = useState<Controller>("a3");
   const [speed, setSpeed] = useState(30);
+  const [scenario,setScenario]=useState<Scenario>("normal");
+  const [legacyServer,setLegacyServer]=useState(false);
+  // /api/scenarios describes the legacy archive even on the newer server.
+  // The job schema is authoritative for launching experiments.
+  useEffect(()=>{
+    if(!API)return;
+    const ac=new AbortController();
+    fetch(API+"/openapi.json",{signal:ac.signal}).then(r=>r.ok?r.json():null).then(schema=>{
+      const fields=schema?.components?.schemas?.SimulationRequest?.properties;
+      if(!ac.signal.aborted && fields && !fields.scenario){
+        setLegacyServer(true);
+        setScenario("normal");
+        setSpeed(previous=>previous===120?120:30);
+      }
+    }).catch(()=>{ /* Some installations disable schema discovery. */ });
+    return ()=>ac.abort();
+  },[]);
   const [rngRun, setRngRun] = useState(11);
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState("");
@@ -103,7 +158,7 @@ export default function SimulationControl() {
       const response = await fetch(`${API}/api/jobs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ controller, speed_kmh: speed, rng_run: rngRun }),
+        body: JSON.stringify({ controller, speed_kmh: speed, rng_run: rngRun, ...(legacyServer?{}:{scenario}) }),
       });
       if (!response.ok) {
         const message = await response.text();
@@ -129,7 +184,7 @@ export default function SimulationControl() {
     <div className="sim-workbench">
       <form className="inspect-card" onSubmit={e => { e.preventDefault(); void startSimulation(); }}>
         <div className="inspect-head"><h2><Settings2 size={17}/>Experiment configuration</h2></div>
-        <fieldset className="sim-inputs" disabled={!API || busy}>
+        <fieldset className="sim-inputs" disabled={busy}>
           <legend className="inspect-visually-hidden">Simulation parameters</legend>
           <label className="sim-controller">Handover controller
             <select value={controller} onChange={e => setController(e.target.value as Controller)}>
@@ -138,13 +193,21 @@ export default function SimulationControl() {
               <option value="logistic">Logistic Regression</option>
             </select>
           </label>
+          <label className="sim-controller">Scenario
+            <select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
+              <option value="normal">Normal · straight route</option>
+              {!legacyServer && <option value="pingpong">Ping-pong · route reversal</option>}
+            </select>
+          </label>
           <label>UE speed<select value={speed} onChange={e => setSpeed(Number(e.target.value))}>
-            {[30, 60, 90, 120, 150, 180, 210].map(s => <option key={s} value={s}>{s} km/h</option>)}
+            {(legacyServer?[30,120]:internationalSpeeds).map(s=><option key={s} value={s}>{s} km/h</option>)}
           </select></label>
           <label>RNG run<select value={rngRun} onChange={e => setRngRun(Number(e.target.value))}>
             <option value={11}>Run 11</option><option value={12}>Run 12</option>
           </select></label>
         </fieldset>
+        {legacyServer && <p className="inspect-empty">This server supports only 30 and 120 km/h. Use the international backend for all seven speeds and route reversal.</p>}
+        {scenario==="pingpong" && <p className="inspect-empty">The UE reverses direction. A return to the previous cell within 4 s counts as a ping-pong event.</p>}
         <div className="sim-form-foot">
           <span><RadioTower size={15}/>3 LTE cells · 1 UE</span>
           <button type="submit" className="sim-run" disabled={!API || busy}>

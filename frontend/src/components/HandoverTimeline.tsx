@@ -1,3 +1,4 @@
+import { cellColor } from "../cellColors";
 import { Play } from "lucide-react";
 import type { TwinRun } from "./NetworkTwin";
 
@@ -6,9 +7,6 @@ type Props = {
   labels: Record<string, string>;
   onReplay: (id: string) => void;
 };
-
-const cellColors = ["#66d6c6", "#8caafe", "#d1a4ef"];
-const colorFor = (cell: number) => cellColors[(cell - 1) % cellColors.length] ?? "#b1bcc9";
 
 export default function HandoverTimeline({ runs, labels, onReplay }: Props) {
   const rows = runs.map(run => ({
@@ -28,7 +26,7 @@ export default function HandoverTimeline({ runs, labels, onReplay }: Props) {
       <p>Connection and completed handovers by recorded run.</p>
     </div>
     <div className="cell-legend">
-      {cells.map(cell => <span key={cell}><i style={{ background: colorFor(cell) }}/>Cell {cell}</span>)}
+      {cells.map(cell => <span key={cell}><i style={{ background: cellColor(cell) }}/>Cell {cell}</span>)}
     </div>
     {rows.length === 0 ? <p className="empty-trace">No recordings match these filters.</p> :
       <div className="trace-plot">
@@ -38,7 +36,7 @@ export default function HandoverTimeline({ runs, labels, onReplay }: Props) {
           <span className="trace-track" aria-hidden="true">
             {events.map((e, i) => <span key={i} className="trace-segment" style={{
               left: percent(e.time_s), width: percent((events[i + 1]?.time_s ?? e.time_s) - e.time_s),
-              color: colorFor(e.cell_id),
+              color: cellColor(e.cell_id),
             }} title={`Cell ${e.cell_id} at ${e.time_s.toFixed(3)} s`}/>)}
           </span>
           <Play size={13} aria-hidden="true"/>

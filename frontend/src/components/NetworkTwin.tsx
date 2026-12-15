@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Activity, ArrowLeftRight, ChevronRight, Clock3, Cpu, Pause, Play, RadioTower, RotateCcw, Smartphone, Unplug } from "lucide-react";
-import RFDecisionInspector from "./RFDecisionInspector";
+import ModelDecisions from "./ModelDecisions";
+import Corridor from "./Corridor";
 import RadioTopology from "./RadioTopology";
 import {
   controllerName, eventLabel, useRecordedReplay,
@@ -50,10 +51,11 @@ function TwinPlayer({ run, visible, initialTime }: { run: TwinRun; visible: bool
   const progress = replay.time / replay.duration * 100;
 
   return <>
+    <Corridor run={run} player={replay}/>
     <div className="replay-workspace">
       <section className="replay-map-panel" aria-label="Network topology and playback">
         <header className="replay-panel-head">
-          <div className="radio-title"><RadioTower size={18} aria-hidden="true"/><h3>Network topology</h3></div>
+          <div className="radio-title"><RadioTower size={18} aria-hidden="true"/><h3>Packet paths</h3></div>
           <label className="replay-flow-select">Packet flow
             <select value={flow} onChange={e => setFlow(e.target.value as FlowMode)}>
               <option value="both">DL + UL</option><option value="dl">Downlink</option>
@@ -82,7 +84,7 @@ function TwinPlayer({ run, visible, initialTime }: { run: TwinRun; visible: bool
             onClick={() => replay.seek(0)}><RotateCcw size={15}/></button>
           <input className="radio-seek" aria-label="Simulation time" type="range" min="0" max={replay.duration} step=".001"
             value={replay.time} onChange={e => replay.seek(Number(e.target.value))}
-            style={{ backgroundImage: `linear-gradient(to right, var(--map-aqua) ${progress}%, var(--map-track) 0)` }}/>
+            style={{ backgroundImage: `linear-gradient(to right, var(--map-accent) ${progress}%, var(--map-track) 0)` }}/>
           <strong className="replay-time">{replay.time.toFixed(2)} s</strong>
           <select aria-label="Playback speed" value={replay.rate} onChange={e => replay.setRate(Number(e.target.value))}>
             {[1, 5, 10, 20].map(speed => <option key={speed} value={speed}>{speed}×</option>)}
@@ -117,7 +119,7 @@ function TwinPlayer({ run, visible, initialTime }: { run: TwinRun; visible: bool
     <p className="replay-state-note"><Activity size={14} aria-hidden="true"/>
       {lastEvent ? `Latest recorded event · ${eventLabel(lastEvent)} at ${lastEvent.time_s.toFixed(4)} s` : "Awaiting the first recorded event."}
     </p>
-    <RFDecisionInspector selectedRunId={run.id} replayTime={replay.time}/>
+    <ModelDecisions key={run.id} run={run} time={replay.time} seek={replay.seek}/>
   </>;
 }
 
@@ -132,7 +134,7 @@ export default function NetworkTwin({ runs, initialRunId, initialTime = 0, visib
       <label>Replay recording
         <select aria-label="Recorded run to replay" value={run.id} onChange={e => setSelection({ id: e.target.value, time: 0 })}>
           {runs.map(item => <option key={item.id} value={item.id}>
-            {controllerName[item.controller] ?? item.controller} · {item.speed_kmh} km/h · Run {item.rng_run}
+            {item.archive?"1 bearer":"Legacy"} · {controllerName[item.controller] ?? item.controller} · {item.speed_kmh} km/h · Run {item.rng_run}
           </option>)}
         </select>
       </label>

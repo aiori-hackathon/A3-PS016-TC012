@@ -40,7 +40,7 @@ function Preview({ run, onOpen }: Props) {
       <span className="preview-clock">{replay.time.toFixed(2)} s</span>
       <input type="range" className="radio-seek" aria-label="Topology preview time"
         min={0} max={replay.duration} step=".001" value={replay.time} onChange={e => replay.seek(Number(e.target.value))}
-        style={{ backgroundImage: `linear-gradient(to right, var(--map-aqua) ${replay.time / replay.duration * 100}%, var(--map-track) 0)` }}/>
+        style={{ backgroundImage: `linear-gradient(to right, var(--map-accent) ${replay.time / replay.duration * 100}%, var(--map-track) 0)` }}/>
       <span className="radio-inspection">{status}</span>
     </footer>
   </section>;

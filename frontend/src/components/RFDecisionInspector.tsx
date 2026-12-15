@@ -22,8 +22,6 @@ type Props = {
   replayTime: number;
 };
 
-const api = import.meta.env.VITE_API_BASE_URL;
-
 export default function RFDecisionInspector({
   selectedRunId,
   replayTime,
@@ -33,7 +31,7 @@ export default function RFDecisionInspector({
 
   useEffect(() => {
     const abort = new AbortController();
-    loadRecordedData<DecisionData>(`${api ?? "http://127.0.0.1:8000"}/api/rf-decisions`, abort.signal)
+    loadRecordedData<DecisionData>("rf-decisions", abort.signal)
       .then(({ data: decisions }) => setData(decisions))
       .catch(() => {
         if (!abort.signal.aborted) setError("Recorded RF decisions could not be loaded. Reload the page to try again.");
@@ -90,17 +88,17 @@ export default function RFDecisionInspector({
               {
                 name: "STAY",
                 value: decisions.filter(d => d.action === "STAY").length,
-                color: "#edae83",
+                color: "var(--decision-stay)",
               },
               {
                 name: "HANDOVER",
                 value: decisions.filter(d => d.action === "HANDOVER").length,
-                color: "#59d9b6",
+                color: "var(--decision-handover)",
               },
               {
                 name: "INVALID",
                 value: decisions.filter(d => d.action === "INVALID").length,
-                color: "#ed8b84",
+                color: "var(--excess-gap)",
               },
             ]}
           />

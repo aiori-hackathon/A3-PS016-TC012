@@ -5,9 +5,13 @@ export type HandoverEvent = {
   cell_id: number;
   event: string;
   target_cell_id: number | null;
+  decision_time_s?: number;
 };
 
 export type TwinRun = {
+  archive?: "international";
+  window_start_s?: number;
+  window_end_s?: number;
   id: string;
   controller: string;
   speed_kmh: number;
@@ -20,7 +24,7 @@ export type FlowMode = "both" | "dl" | "ul" | "off";
 
 export const controllerName: Record<string, string> = {
   xgboost: "XGBoost", logistic: "Logistic Regression",
-  a3: "A3-RSRP", ml: "Random Forest", rule: "Rule-based",
+  a3: "Native A3-RSRP", ml: "Random Forest", rule: "Custom rule-based",
 };
 
 export function eventLabel(event: HandoverEvent) {
@@ -38,24 +42,25 @@ export function useRecordedReplay(run: TwinRun, visible: boolean, startTime = 0)
     () => [...run.events].sort((a, b) => a.time_s - b.time_s),
     [run.events],
   );
-  // The benchmark provides event times. Include a short tail so the final
-  // attachment can be inspected after the last recorded transition.
-  const duration = Math.max(10, (events.at(-1)?.time_s ?? 0) + 4);
+  // Same straight-line travel and tail as the ns-3 scenario.
+  const duration = 450 / (run.speed_kmh / 3.6) + 2;
   const [time, setTime] = useState(Math.min(duration, Math.max(0, startTime)));
   const [wantsPlayback, setWantsPlayback] = useState(false);
-  const [rate, setRate] = useState(5);
+  const [rate, setRate] = useState(1);
   const playing = wantsPlayback && time < duration;
 
   useEffect(() => {
     if (!visible || !playing) return;
     let previous = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const step = ((now - previous) / 1000) * rate;
+    let frame = 0;
+    function advance(now: number) {
+      const step = Math.min(100, Math.max(0, now - previous)) * rate / 1000;
       previous = now;
       setTime(current => Math.min(duration, current + step));
-    }, 80);
-    return () => window.clearInterval(timer);
+      frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(frame);
   }, [visible, playing, rate, duration]);
 
   const reached = events.filter(e => e.time_s <= time);

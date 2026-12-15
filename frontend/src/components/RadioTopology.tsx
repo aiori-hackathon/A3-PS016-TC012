@@ -1,3 +1,4 @@
+import { cellColor } from "../cellColors";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { FlowMode, TopologyNode, TwinRun } from "./recordedReplay";
 
@@ -14,7 +15,6 @@ type Props = {
   playing?: boolean;
 };
 
-const cellColors = ["#62deda", "#7aa5fb", "#ad9bf5"];
 const route = [
   { x: 48, y: 193 }, { x: 142, y: 167 }, { x: 241, y: 180 },
   { x: 355, y: 147 }, { x: 444, y: 163 }, { x: 548, y: 139 }, { x: 665, y: 158 },
@@ -87,7 +87,7 @@ export default function RadioTopology({
   )])].sort((a, b) => a - b);
   const cells = ids.map((cell, i) => ({
     id: cell, x: 130 + i * 460 / (ids.length - 1),
-    y: [137, 111, 133][i % 3] + groundOffset, color: cellColors[i % cellColors.length],
+    y: [137, 111, 133][i % 3] + groundOffset, color: cellColor(cell),
   }));
   const activeCell = cells.find(cell => cell.id === serving);
   const point = routePoint(time / duration);
@@ -118,11 +118,11 @@ export default function RadioTopology({
     aria-label="Interactive schematic of the LTE radio network">
     <defs>
       <pattern id={id + "-mesh"} width="54" height="28" patternUnits="userSpaceOnUse">
-        <path d="M-27 0 27 28 81 0 M-27 28 27 0 81 28" fill="none" stroke="#69849b" strokeWidth=".55"/>
-        <circle cx="27" cy="0" r="1" fill="#7896aa"/>
+        <path d="M-27 0 27 28 81 0 M-27 28 27 0 81 28" fill="none" stroke="var(--line-strong)" strokeWidth=".55"/>
+        <circle cx="27" cy="0" r="1" fill="var(--muted)"/>
       </pattern>
       <radialGradient id={id + "-ground"}>
-        <stop offset="0" stopColor="#192d38"/><stop offset="1" stopColor="#0e151e"/>
+        <stop offset="0" stopColor="var(--surface-high)"/><stop offset="1" stopColor="var(--page)"/>
       </radialGradient>
       {cells.map(cell => <radialGradient key={cell.id} id={id + "-cell-" + cell.id}>
         <stop offset="0" stopColor={cell.color} stopOpacity=".20"/>
@@ -131,13 +131,13 @@ export default function RadioTopology({
     </defs>
     <rect y={mapTop} width="720" height={mapHeight} fill={`url(#${id}-ground)`}/>
     <rect y={mapTop} width="720" height={mapHeight} fill={`url(#${id}-mesh)`} opacity=".28"/>
-    <g className="map-contours" fill="none" stroke="#728995" strokeWidth=".7" opacity=".19">
+    <g className="map-contours" fill="none" stroke="var(--muted)" strokeWidth=".7" opacity=".19">
       {[0, 1, 2, 3, 4, 5, 6].map(line => <g key={line}>
         <path transform={`translate(${line * 3 - 19} ${line * 6 - 6})`} d="M-54 102 C-16 106 15 91 23 70 S40 32 66 28 S97 17 122 -27"/>
         <path transform={`translate(${line * -4 + 9} ${line * -5 + 4})`} d="M545 288 C596 264 605 222 628 216 S657 208 677 189 S721 185 760 159"/>
       </g>)}
     </g>
-    {expanded && <g className="map-core-links" fill="none" stroke="#657d93" strokeWidth="1.1" strokeDasharray="3 5">
+    {expanded && <g className="map-core-links" fill="none" stroke="var(--line-strong)" strokeWidth="1.1" strokeDasharray="3 5">
       <path d={`M${host.x},${host.y} H${gateway.x}`}/>
       {cells.map(cell => <path key={cell.id} d={`M${gateway.x},${gateway.y + 13} L${cell.x},${cell.y - 55 * towerScale}`}/>)}
     </g>}
@@ -150,18 +150,19 @@ export default function RadioTopology({
         <ellipse rx="51" ry="19" fill="none" stroke="currentColor" strokeWidth="1" opacity=".38"/>
         {playing && serving === cell.id && <ellipse className="map-wave" rx="40" ry="15" fill="none" stroke="currentColor" strokeWidth="1.2"/>}
       </g>)}
-      <polyline points={routePoints} fill="none" stroke="#101923" strokeWidth="4"/>
-      <polyline points={routePoints} fill="none" stroke="#c2d4e1" strokeWidth="1.3" strokeDasharray="4 5" opacity=".74"/>
+      <polyline points={routePoints} fill="none" stroke="var(--page)" strokeWidth="4"/>
+      <polyline points={routePoints} fill="none" stroke="var(--text)" strokeWidth="1.3" strokeDasharray="4 5" opacity=".74"/>
       {activeCell && <path d={`M${activeCell.x} ${activeCell.y - 47 * towerScale} L${device.x} ${device.y}`} fill="none"
         stroke={activeCell.color} strokeWidth="1.2" strokeDasharray="2 4" opacity=".8"/>}
     </g>
     {expanded && flow !== "off" && packets.length > 0 && <g aria-hidden="true" className="map-packets">
-      <polyline points={packets.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#80cbd4" strokeWidth="1" opacity=".5"/>
+      <polyline points={packets.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="var(--secondary)" strokeWidth="1" opacity=".5"/>
       {(["dl", "ul"] as const).filter(direction => flow === "both" || flow === direction).map(direction =>
         [0, 0.5].map(offset => {
           const fraction = (time / 2.4 + offset) % 1;
           const p = packetPoint(packets, direction === "dl" ? fraction : 1 - fraction);
-          return <circle key={direction + offset} cx={p.x} cy={p.y} r="3.3" fill={direction === "dl" ? "#79e4e0" : "#bc9bff"} stroke="#14222d"/>;
+          if (direction === "ul") return <rect key={direction + offset} x={p.x-3} y={p.y-3} width="6" height="6" fill="var(--packet-up)" stroke="var(--page)"/>;
+          return <circle key={direction + offset} cx={p.x} cy={p.y} r="3.3" fill="var(--packet-down)" stroke="var(--surface)"/>;
         }))}</g>}
     {expanded && ([["host", host, "Remote host"], ["epc", gateway, "EPC / PGW"]] as const).map(([key, pos, name]) =>
       <g key={key} className="radio-node map-core" transform={`translate(${pos.x} ${pos.y}) scale(${compact ? 1.32 : 1})`}
@@ -182,8 +183,8 @@ export default function RadioTopology({
     <g className="radio-node map-ue" transform={`translate(${device.x} ${device.y}) scale(${compact ? 1.28 : 1})`}
       {...nodeProps("ue", "Inspect UE 1")}>
       <circle r="19" fill="transparent"/>
-      <circle className="ue-halo" r="11" fill="#aaf7da" fillOpacity=".12" stroke="#aaf7da" strokeOpacity=".52"/>
-      <circle r="4.4" fill="#bff6dd" stroke="#123d37" strokeWidth="1.6"/>
+      <circle className="ue-halo" r="11" fill="#ff993e" fillOpacity=".2" stroke="#ffad5c" strokeOpacity=".52"/>
+      <circle r="4.4" fill="#ffad5c" stroke="var(--line)" strokeWidth="1.6"/>
       <text y="24" textAnchor="middle">UE 1</text>
     </g>
   </svg>;

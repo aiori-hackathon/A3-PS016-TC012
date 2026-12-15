@@ -1,0 +1,179 @@
+/* The replay and timeline share the wide column. Run context stays alongside. */
+.shell {--edge:clamp(18px,2vw,42px); --surface:#191918; --line:#30302f}
+.sidebar {background:var(--page);border:0;gap:clamp(22px,4vw,72px);padding-right:calc(var(--edge) + 166px)}
+.brand {gap:9px;padding:17px 0}
+.brand-icon {background:transparent;border:0;color:white;width:28px;height:30px}
+.brand strong {font-size:21px}
+.brand em {color:#bdbdba}
+.nav-item,.nav-item.selected {border:0;height:68px;background:none;font-weight:500;color:#b0b0ae}
+.nav-item.selected,.nav-item:hover {color:#fff}
+.nav-item.selected {font-weight:650}
+.nav-item svg {display:none}
+.nav-group:last-child {margin-left:auto}
+.nav-group:last-child .nav-item {height:36px;min-height:36px;border:1px solid #383836;border-radius:20px;color:#efefed}
+.page-search {background:none;border:0}
+.page-search svg {width:18px;height:18px}
+.source-status {color:var(--secondary);font-size:13px}
+.content {padding-top:9px}
+.overview {
+  --inset:clamp(18px,1.65vw,30px);
+  display:grid;
+  grid-template-columns:clamp(332px,29%,460px) minmax(0,1fr);
+  gap:16px;
+  grid-template-areas:"filters replay" "metrics replay" "snapshot timeline";
+}
+.overview>:is(.controls,.readings,.instrument,.snapshot,.packet-detail) {
+  border:1px solid #282826;border-radius:18px;background:var(--surface);min-width:0
+}
+.overview>:is(.controls,.readings,.snapshot) {display:flex;flex-direction:column;padding:16px var(--inset) 18px;gap:0}
+.overview h2 {font-weight:600;letter-spacing:-.025em;font-size:18px}
+.overview :is(.controls,.readings,.snapshot) header,.overview .instrument-head {
+  display:flex;align-items:center;justify-content:space-between;min-height:36px;gap:8px;margin-bottom:8px;width:100%;
+}
+.overview :is(.controls,.readings,.snapshot,.instrument-head) :is(header button,.decision-jump) {
+  position:static;display:inline-flex;background:none;color:#c7c7c3;border:0;min-height:34px;padding:4px;font-size:13px;gap:5px;font-weight:500
+}
+.overview :is(.controls,.readings,.snapshot,.instrument-head) :is(header button,.decision-jump):hover {color:white;background:#30302e}
+.overview .controls {grid-area:filters;align-items:stretch;justify-content:space-between;flex-wrap:nowrap}
+.overview .controls label {
+  display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0;background:none;border:0;border-radius:0;
+  min-height:41px;font-size:14px;color:#c0c0bb;width:100%
+}
+.overview .controls label+label {border-top:1px solid #2c2c2a}
+.overview .controls label select {
+  width:auto;max-width:66%;min-height:36px;font-size:14px;text-align:right;background:transparent;
+  border:0;padding:5px 3px;cursor:pointer
+}
+.overview .controls label select:hover {background:#30302e}
+.overview .readings {grid-area:metrics;justify-content:space-between;overflow:visible}
+.overview .readings>div {display:grid;min-height:50px;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border:0}
+.overview .readings>div+div {border-top:1px solid #30302e}
+.overview .readings span:first-child {grid-column:1;grid-row:1/3;font-size:14px;color:#c0c0bb;align-items:center;min-height:auto}
+.overview .readings strong {font:600 21px/1.18 "Segoe UI",sans-serif;letter-spacing:-.025em;justify-self:end;margin:0}
+.overview .readings small {display:inline;font:500 13px "Segoe UI",sans-serif}
+.overview .readings span:last-child {grid-column:2;justify-self:end;font-size:12px;letter-spacing:.01em}
+.readings p {font-size:12px;color:#b1b1aa;margin:5px 0 0;text-align:right}
+.overview .snapshot {grid-area:snapshot;justify-content:space-between}
+.overview .snapshot .switch-tabs {margin:6px 0 14px}
+.overview .switch-tabs button {background:#272725;border:1px solid #383835;padding:12px 14px;border-radius:12px;font-size:13px;gap:5px}
+.overview .switch-tabs button[aria-pressed=true] {background:#efede4;border-color:#efede4}
+.overview .snapshot-values {margin:7px 0 5px}
+.overview .snapshot-values span {font-variant-numeric:tabular-nums}
+.overview .snapshot .packet-window {border-top:1px solid var(--line);margin-top:16px;padding-top:17px}
+.overview .packet-row {height:23px}
+.overview .packet-row>div {background:none}
+.overview .packet-window p {color:#bfbfba;font-size:12px;margin-top:10px}
+.overview .instrument {grid-area:timeline;display:flex;flex-direction:column}
+.overview .instrument-head {padding:16px var(--inset) 0;border:0;margin:0}
+.overview .instrument-head h2 svg {display:none}
+.overview .legend {padding:14px var(--inset) 0;gap:10px 21px}
+.overview .legend small {display:none}
+.overview .plot {background:transparent;margin-block:63px 45px}
+.overview .switch-line button {border-radius:18px;background:#2f2f2c;color:#eee;border:1px solid #484844}
+.overview .switch-line button[aria-pressed=true] {background:#efede4;color:#131312;border-color:#efede4}
+.overview .notice {margin:auto 0;padding:22px var(--inset)}
+.overview .packet-detail,.overview #decision-view,.overview .definition {grid-column:1/-1}
+.packet-detail {overflow:hidden}
+.packet-detail summary {padding:18px var(--inset);cursor:pointer;color:#deded9}
+#decision-view:focus {outline:none}
+.overview .models {border-radius:18px;padding:var(--inset)}
+.overview .definition {color:#aaa;margin-block:6px}
+.overview .missing-run {grid-area:replay}
+.corridor {position:relative;border:0;border-radius:18px;isolation:isolate}
+.overview .corridor {grid-area:replay;min-height:clamp(410px,32vw,536px)}
+.corridor canvas {height:clamp(340px,31vw,535px);flex:1 0 0;min-height:335px}
+.corridor header {position:absolute;z-index:1;inset:18px 18px auto;gap:9px;border:0;padding:0;flex-wrap:nowrap}
+.corridor header span {margin:0 auto 0 0;padding:10px 15px;border-radius:22px;background:#151515f5;color:white;white-space:nowrap}
+.corridor header button,.monitor .corridor header button {border:0;border-radius:50%;background:#151515ed;color:white;width:36px;height:36px}
+.corridor[data-day=true] header button {background:#fff;color:#161616;box-shadow:0 1px 5px #0001}
+.corridor header button:hover {transform:scale(1.05)}
+.corridor .transport {padding:12px 18px;gap:13px;border:0;background:#1a1a19}
+.corridor .transport button,.monitor .corridor .transport button {border:0;border-radius:50%}
+.corridor .transport input {height:5px}
+.corridor .transport output {font:500 14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.corridor .transport select {background:#272725;border:0;border-radius:18px}
+.corridor p {position:absolute;right:14px;bottom:72px;font-size:12px;border-radius:7px;background:#151514db;color:#f6f6f4;padding:4px 9px}
+@media(max-width:1150px){
+  .sidebar {gap:18px;padding-right:calc(var(--edge) + 46px)}
+  .source-status {display:none}
+  .overview {gap:12px;--inset:17px;grid-template-columns:315px minmax(0,1fr)}
+  .overview .legend {gap:9px 14px}
+  .overview .controls label select {font-size:13px}
+  .overview .snapshot-values {font-size:12px}
+}
+@media(min-width:901px) and (max-width:980px){
+  .sidebar {display:flex}
+  .sidebar .brand {padding:12px 0}
+}
+@media(max-width:900px){
+  .brand {padding:12px 0}
+  .sidebar {display:block;padding:0 var(--edge)}
+  .sidebar nav {gap:5px}
+  .topbar {top:10px}
+  .source-status {display:inline-flex}
+  .nav-item,.nav-item.selected {height:45px;min-height:45px;padding-inline:9px}
+  .nav-group:last-child .nav-item {height:32px;min-height:32px}
+  .overview {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"filters metrics" "replay replay" "timeline timeline" "snapshot snapshot"}
+  .overview .corridor {min-height:0}
+  .overview .snapshot {display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  .overview .snapshot .packet-window {margin:0;padding:0;border:0}
+  .overview .readings>div {padding:4px 0}
+  .overview .readings strong {font-size:18px}
+  .overview .controls label {min-height:46px}
+  .overview .missing-run {grid-area:metrics}
+}
+@media(max-width:700px){
+  .shell {--edge:13px}
+  .sidebar nav {gap:2px}
+  .nav-item,.nav-item.selected {padding:0 8px}
+  .source-status {font-size:12px}
+  .brand strong {font-size:18px}
+  .overview {--inset:15px;grid-template-columns:minmax(0,1fr);grid-template-areas:"filters" "replay" "metrics" "timeline" "snapshot"}
+  .overview .controls {display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px var(--inset)}
+  .overview .controls header {grid-column:1/-1;margin:0}
+  .overview .controls label {display:grid;gap:0;font-size:12px;min-width:0;grid-column:auto;justify-content:stretch;min-height:0}
+  .overview .controls label+label {border:0}
+  .overview .controls label:last-child {display:flex;justify-content:space-between;grid-column:1/-1;border-top:1px solid #343431;padding-top:6px}
+  .overview .controls label select {width:100%;max-width:none;min-height:34px;text-align:left;padding-inline:0}
+  .overview .controls label:last-child select {width:auto;max-width:65%;text-align:right}
+  .overview .snapshot {display:block}
+  .overview .snapshot .packet-window {padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+  .overview .readings>div {padding:7px 0}
+  .overview h2 {font-size:16px}
+  .overview .instrument-head {flex-wrap:wrap}
+  .overview .legend {font-size:12px;gap:9px 12px}
+  .overview .switch-line button {padding:4px 7px;border-radius:9px}
+  .corridor canvas {min-height:267px}
+  .corridor header {inset:10px 10px auto;gap:6px}
+  .corridor header span {order:0;width:auto;font-size:12px;padding:8px 10px}
+  .corridor header button,.monitor .corridor header button {margin:0;min-height:32px;width:32px;height:32px}
+  .corridor .transport {padding:9px 10px;gap:6px;flex-wrap:nowrap}
+  .corridor .transport input {min-width:22px}
+  .corridor .transport output {font-size:12px;min-width:54px}
+  .corridor p {position:static;padding:0 8px 10px;text-align:center;font-size:11px;background:#1a1a19;color:#ccc}
+  .overview .missing-run {grid-area:replay}
+}
+@media(min-width:901px) and (max-height:810px){
+  .overview .readings>div {padding:4px 0}
+  .overview .controls label {min-height:38px}
+  .overview .readings strong {font-size:19px}
+  .overview .corridor {min-height:410px}
+  .overview>:is(.controls,.readings) {padding-block:12px}
+}
+@media(max-width:365px){
+  .source-status {display:none}
+  .overview .controls label select {font-size:12px}
+  .overview .instrument-head {gap:2px}
+}
+
+.instrument .events-only {height:5px;background:#494946;border-radius:4px;margin:84px 44px 46px}
+.events-only .switch-line {top:-9px}
+.events-only .switch-line:after {content:"";position:absolute;bottom:-2px;left:-5px;background:currentColor;border-radius:50%;width:9px;height:9px}
+.events-only .playhead {inset-block:-6px}
+.events-only .tick span {top:16px}
+@media(max-width:700px){
+  .instrument .events-only {margin-inline:28px}
+}
+
+.monitor .failed-count {color:var(--excess-gap)}
+.overview .snapshot .failed-count {margin-top:12px}

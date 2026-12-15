@@ -1,0 +1,64 @@
+.impact {
+  display:grid; gap:16px; font-size:14px; font-variant-numeric:tabular-nums;
+  --panel:#191918; --edge-line:#30302e;
+}
+.impact-controls,.impact-controls>div,.impact-controls label,.impact-key,.impact-key span,
+.impact-summary,.impact-focus>div>div,.impact button {display:flex;align-items:center;gap:9px}
+.impact-controls {justify-content:space-between;flex-wrap:wrap}
+.impact-controls label,.impact-key small,.impact-note,.impact-focus span,.impact article p,.impact article footer {
+  color:#bbbcb8;font-size:13px;line-height:1.45
+}
+.impact button {border:1px solid #383835;border-radius:8px;padding:9px 13px;font-weight:550;color:#d2d2cf;background:#151514}
+.impact button:hover {background:#262625;color:#fff}
+.impact-controls button[aria-pressed=true] {background:#efede4;color:#111;border-color:#efede4}
+.impact-controls i,.impact-key i {width:9px;height:9px;border-radius:50%;flex:none}
+.impact-key {gap:10px 22px;flex-wrap:wrap;font-size:13px}
+.impact-key small {margin-left:auto}
+.impact-panels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.impact article,.impact-focus {min-width:0;background:var(--panel);border:1px solid #282826;border-radius:16px;padding:20px 23px}
+.impact h2 {font-size:17px;letter-spacing:-.02em;font-weight:600}
+.impact-summary {margin:8px 0 14px;gap:4px 14px;flex-wrap:wrap;color:#d5d5d2}
+.impact-summary strong {font-size:clamp(24px,2vw,33px);letter-spacing:-.035em;color:var(--ml);font-weight:600}
+.impact article footer {text-align:center;margin:33px 0 0}
+.impact-graph {position:relative;display:flex;height:clamp(164px,24vh,310px);margin:16px 0 0 42px;isolation:isolate}
+.impact-grid {position:absolute;inset-inline:0;height:1px;background:#383837;pointer-events:none}
+.impact-grid span {position:absolute;right:calc(100% + 9px);top:0;transform:translateY(-50%);font:12px var(--mono);color:var(--secondary)}
+.impact-graph svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.impact-graph button {
+  flex:1;position:relative;align-items:flex-end;justify-content:center;
+  height:100%;min-width:0;gap:5%;padding:0;border:none;border-radius:0;background:transparent
+}
+.impact-graph button[aria-pressed=true] {background:#ffffff0c}
+.impact-graph button:hover {background:#ffffff14}
+.impact-graph button span {position:absolute;top:calc(100% + 6px);font:13px var(--mono);color:var(--secondary)}
+.impact-graph button[aria-pressed=true] span {color:#fff;text-decoration:underline;text-underline-offset:4px}
+.impact-graph .a3 {background:var(--a3)}
+.impact-graph .ml {background:var(--ml)}
+.impact-bar {width:25%;max-width:26px;border-radius:3px 3px 0 0}
+.impact-point {position:absolute;left:50%;transform:translate(-50%,50%);width:9px;height:9px;border-radius:50%;outline:2px solid var(--panel)}
+.impact-point.a3 {border-radius:2px}
+.impact-graph button[aria-pressed=true] .impact-point {outline:2px solid white}
+.impact-focus {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:15px}
+.impact-focus>div {display:grid;gap:5px}
+.impact-focus b {font-size:17px;font-weight:560;white-space:nowrap}
+.impact-focus button {font-size:13px;padding:6px 9px;gap:4px}
+.impact-note {margin:0 0 12px}
+@media(max-width:950px) {
+  .impact-focus {display:grid;grid-template-columns:1fr 1fr}
+  .impact article {padding:17px}
+  .impact-summary {align-items:flex-start;flex-direction:column}
+  .impact-graph button span {font-size:11px}
+}
+@media(max-width:740px) {
+  .impact-panels {grid-template-columns:minmax(0,1fr)}
+  .impact-controls>div {gap:6px;flex-wrap:wrap}
+  .impact-controls button {gap:6px;font-size:13px;padding:9px}
+  .impact-controls label {margin-left:auto}
+  .impact-key small {width:100%}
+  .impact-summary {flex-direction:row;align-items:baseline;font-size:13px}
+  .impact-graph {height:166px;margin-left:37px}
+  .impact article footer {margin-top:30px}
+  .impact-focus {padding:15px;grid-template-columns:1fr 1.3fr}
+  .impact-focus>div:nth-child(n+3) {grid-column:1/-1}
+  .impact-focus b {font-size:16px}
+}

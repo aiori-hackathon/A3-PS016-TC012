@@ -1,4 +1,5 @@
 import csv
+from backend.decision_log import parse_decisions
 from backend.live_timing import calculate_live_timing
 import json
 import shutil
@@ -151,6 +152,7 @@ def execute_job(job_id, config):
             "logged_ho_failures": failures,
             "received_packets_logged": len(packets),
             "handover_events": events,
+            "model_decisions": parse_decisions(completed.stdout + "\n" + completed.stderr, config.controller),
             "live_timing": calculate_live_timing(
                 events,
                 packets,
