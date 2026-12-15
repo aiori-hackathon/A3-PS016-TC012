@@ -3,6 +3,8 @@ import { controllerName, type TwinRun } from "./components/recordedReplay";
 export type BenchmarkRun = TwinRun & {
   throughput_mbps: number;
   ho_successes: number;
+  gaps_over_100ms?: number;
+  max_interarrival_ms?: number;
   ho_failures: number;
   max_excess_gap_ms: number;
   gaps_over_5ms: number;
@@ -24,10 +26,10 @@ export type Benchmark = {
 export const policyLabels = controllerName;
 
 export const policyColors: Record<string, string> = {
-  xgboost: "#f5b76b", logistic: "#ee90ab",
-  a3: "#65dcd2",
-  rule: "#89b2f2",
-  ml: "#b29af4",
+  xgboost: "#ff9075", logistic: "#e99cf4",
+  a3: "#aca5ff",
+  rule: "#ffc365",
+  ml: "#54e5ad",
 };
 
 export function average(values: number[]): number | null {
@@ -54,6 +56,11 @@ export function summarizeControllers(runs: BenchmarkRun[]) {
       failures: total("ho_failures"),
       pingpong: total("pingpong"),
       pingpong_1s: total("pingpong_1s"),
+      archive: selected[0].archive ?? "legacy",
+      raw_gaps_over_100ms: average(selected.flatMap(r=>r.gaps_over_100ms == null ? [] : [r.gaps_over_100ms])),
+      worst_raw_ms: average(selected.flatMap(r=>r.max_interarrival_ms == null ? [] : [r.max_interarrival_ms])),
+      window_start_s: selected[0].window_start_s,
+      window_end_s: selected[0].window_end_s,
       skipped: total("skipped_sequences"),
       meanGapCount: average(selected.map(run => run.gaps_over_5ms)),
       meanSkipped: average(selected.map(run => run.skipped_sequences)),
@@ -65,15 +72,15 @@ export function summarizeControllers(runs: BenchmarkRun[]) {
 export type ControllerSummary = ReturnType<typeof summarizeControllers>[number];
 
 export function exportComparison(rows: ControllerSummary[], speed: number, rng: string) {
-  const columns = ["controller", "throughput", "gap", "successes", "failures", "pingpong", "pingpong_1s", "skipped"] as const;
+  const columns = ["controller", "throughput", "gap", "meanGapCount", "firstCompletion", "successes", "failures", "pingpong", "pingpong_1s", "skipped", "archive", "raw_gaps_over_100ms", "worst_raw_ms", "window_start_s", "window_end_s"] as const;
   const content = [
-    columns.map(k => k === "pingpong" ? "pingpong_5s_legacy" : k).join(","),
-    ...rows.map(row => columns.map(column => row[column]).join(",")),
+    ["speed_kmh", "rng_run", ...columns].join(","),
+    ...rows.map(row => [speed,rng,...columns.map(column => row[column])].join(",")),
   ].join("\n");
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `mobi-ho-${speed}kmh-${rng}.csv`;
+  link.download = `mobi-ho-${rows[0]?.archive}-${speed}kmh-${rng}.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

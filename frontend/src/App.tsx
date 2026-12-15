@@ -1,38 +1,46 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, Radio, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Download, Radio, RotateCcw } from "lucide-react";
 import { type Benchmark, exportComparison, summarizeControllers } from "./benchmark";
 import { pageFromHash, type PageId } from "./pages";
 import { loadRecordedData } from "./recordedData";
+import { international } from "./international";
 import WorkspaceNav from "./components/WorkspaceNav";
 import NetworkOverview from "./components/NetworkOverview";
 import NetworkTwin from "./components/NetworkTwin";
 import BenchmarkInsights from "./components/BenchmarkInsights";
 import ModelEvaluation from "./components/ModelEvaluation";
+import ModelImpact from "./components/ModelImpact";
 import SimulationControl from "./components/SimulationControl";
 import { Events, Methodology } from "./components/BenchmarkPages";
 import "./App.css";
 import "./workspace.css";
-
-const api = import.meta.env.VITE_API_BASE_URL;
+import "./monitor.css";
+import Monitor from "./components/Monitor";
+import "./studio.css";
+import "./overview.css";
 
 export default function App() {
-  const [data, setData] = useState<Benchmark | null>(null);
+  const [legacyData, setData] = useState<Benchmark | null>(null);
+  const [legacy, setLegacy] = useState(false);
+  const data = legacy ? legacyData : international.benchmark;
   const [apiConnected, setApiConnected] = useState(false);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const [speed, setSpeed] = useState(120);
-  const [rng, setRng] = useState("all");
+  const [rng, setRng] = useState(11);
+  const [allRuns, setAllRuns] = useState(false);
+  const [policy, setPolicy] = useState("ml");
   const [page, setPage] = useState(pageFromHash);
   const [replay, setReplay] = useState({ id: "", time: 0, revision: 0 });
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const abort = new AbortController();
-    loadRecordedData<Benchmark>(`${api ?? "http://127.0.0.1:8000"}/api/benchmark`, abort.signal)
+    loadRecordedData<Benchmark>("benchmark", abort.signal)
       .then(({ data: benchmark, source }) => {
+        if (!benchmark.runs?.length) throw new Error("No archived runs available.");
         setData(benchmark);
         setApiConnected(source === "api");
-        setSpeed(current => benchmark.runs.some(r => r.speed_kmh === current) ? current : benchmark.runs[0]?.speed_kmh ?? current);
       })
       .catch((err: Error) => { if (!abort.signal.aborted) setError(err.message); });
     return () => abort.abort();
@@ -60,62 +68,65 @@ export default function App() {
     navigate("topology");
   }
 
-  if (error || !data) {
+  if (!data) {
     return <main className="loading" role={error ? "alert" : "status"}>
-      <Radio className="loading-radio" size={38}/><h1>{error ? "Benchmark unavailable" : "Opening the workspace"}</h1>
+      <Radio className="loading-radio" size={38}/><h1>{error ? "Legacy benchmark unavailable" : "Opening the workspace"}</h1>
       <p>{error || "Loading recorded benchmark data…"}</p>
-      {error && <button className="primary-action" onClick={() => { setError(""); setReload(n => n + 1); }}><RotateCcw size={15}/>Try again</button>}
+      <button className="primary-action" onClick={()=>setLegacy(false)}>Open international benchmark</button>
+        {error && <button className="primary-action" onClick={() => { setError(""); setReload(n => n + 1); }}><RotateCcw size={15}/>Try again</button>}
     </main>;
   }
 
-  const speeds = [...new Set(data.runs.map(r => r.speed_kmh))].sort((a, b) => a - b);
+  const legacySpeeds = [...new Set(legacyData?.runs.map(r=>r.speed_kmh) ?? [])].sort((a,b)=>a-b);
   const availableRng = [...new Set(data.runs.filter(r => r.speed_kmh === speed).map(r => r.rng_run))].sort((a, b) => a - b);
-  const sameRng = data.runs.filter(r => rng === "all" || r.rng_run === Number(rng));
-  const filtered = sameRng.filter(r => r.speed_kmh === speed);
+  const runNumber = availableRng.includes(rng) ? rng : availableRng[0];
+  const filtered = data.runs.filter(r => r.speed_kmh === speed && r.rng_run === runNumber);
+  const diagnostics = allRuns ? data.runs : data.runs.filter(r => r.rng_run === runNumber);
   const summaries = summarizeControllers(filtered);
   const hasFilters = ["overview", "comparison", "events"].includes(page.id);
 
+  const exportRuns = () => exportComparison(summaries, speed, String(runNumber));
   return <div className="shell">
     <WorkspaceNav page={page} navigate={navigate} apiConnected={apiConnected} runCount={data.runs.length}/>
     <main className="main" id="workspace-content" ref={mainRef} tabIndex={-1}>
       <div className="content">
-        <div className="page-heading" key={page.id}>
-          <div><h1>{page.title}</h1><p>{page.description}</p></div>
-          {page.id === "overview" &&
-            <button type="button" className="primary-action"
-              onClick={() => navigate("model-evaluation")}>
-              XGBoost / Logistic Regression
-            </button>}
-
-          {(page.id === "overview" || page.id === "comparison") &&
-            <button className="primary-action export-button" disabled={!filtered.length} onClick={() => exportComparison(summaries, speed, rng)}>
+        {page.id === "overview" ? <h1 className="sr-only">{page.title}</h1> : <div className="page-heading" key={page.id}>
+          <div><h1>{page.title}</h1>{hasFilters ? <p>Archived ns-3 simulations · {legacy ? "Legacy LTE" : "International LTE · 1 bearer"}</p> : <p>{page.description}</p>}</div>
+          {page.id === "comparison" &&
+            <button className="primary-action export-button" disabled={!filtered.length} onClick={exportRuns}>
               <Download size={15}/>Export CSV
             </button>}
-        </div>
-        {hasFilters && <div className="filterbar" aria-label="Scenario filters">
-          <div className="filter-scope"><SlidersHorizontal size={16}/><span>Scenario</span></div>
-          <span className="filter-divider"/>
-          <div className="speed-filter"><span>UE speed</span><div className="segmented" role="group" aria-label="UE speed">
-            {speeds.map(s => <button type="button" key={s} aria-pressed={s === speed} onClick={() => {
-              setSpeed(s);
-              if (rng !== "all" && !data.runs.some(r => r.speed_kmh === s && r.rng_run === Number(rng))) setRng("all");
-            }}>{s} <small>km/h</small></button>)}
-          </div></div>
-          <label className="rng-filter"><span>RNG run</span><span className="select-wrap"><select value={rng} onChange={event => setRng(event.target.value)}>
-            <option value="all">All runs</option>
-            {availableRng.map(n => <option value={n} key={n}>Run {n}</option>)}
-          </select><ChevronDown size={13}/></span></label>
-          <span className="scope-count"><i/>{filtered.length} of {data.runs.length} runs</span>
         </div>}
-        {page.id === "overview" && <NetworkOverview runs={filtered} summaries={summaries} pingpongWindow={data.metadata.pingpong_window_s}
-          onReplay={openReplay} onCompare={() => navigate("comparison")}/>}
-        <div hidden={page.id !== "topology"}>
-          <NetworkTwin key={replay.revision} runs={data.runs} initialRunId={replay.id} initialTime={replay.time} visible={page.id === "topology"}/>
-        </div>
-        {page.id === "comparison" && <BenchmarkInsights runs={sameRng} speed={speed} summaries={summaries}/>}
-        {page.id === "events" && <Events runs={filtered} onReplay={openReplay}/>}
+        {hasFilters && <Monitor exportRuns={exportRuns} runs={filtered} speed={speed} legacy={legacy} legacySpeeds={legacySpeeds}
+          legacyError={error} rng={runNumber} numbers={availableRng}
+          policy={policy} setPolicy={setPolicy} selectArchive={(isLegacy,value)=>{
+            setLegacy(isLegacy); setSpeed(value);
+            setReplay(prev=>({id:"",time:0,revision:prev.revision+1}));
+          }} setRng={setRng} page={page.id}
+          interval={data.metadata.nominal_packet_interval_ms} navigate={navigate} onReplay={openReplay}/>}
+        {page.id === "overview" && <details className="more"><summary>Selected controller diagnostics and topology</summary>
+          <NetworkOverview runs={filtered.filter(r => r.controller === policy)} summaries={summaries} pingpongWindow={data.metadata.pingpong_window_s}
+            onReplay={openReplay} onCompare={() => navigate("comparison")}/></details>}
+        {page.id === "topology" && <div>
+          <NetworkTwin key={replay.revision} runs={data.runs} initialRunId={replay.id || filtered.find(r=>r.controller===policy)?.id || ""} initialTime={replay.time} visible={page.id === "topology"}/>
+        </div>}
+        {page.id === "comparison" && <details className="more"><summary>Throughput by speed and controller diagnostics</summary><label className="aggregate"><input type="checkbox" checked={allRuns} onChange={e => setAllRuns(e.target.checked)}/>Include all RNG runs in diagnostics</label>
+          <BenchmarkInsights runs={diagnostics} speed={speed} summaries={summarizeControllers(diagnostics.filter(r => r.speed_kmh === speed))}/></details>}
+        {page.id === "events" && <Events policy={policy} setPolicy={setPolicy} runs={filtered} onReplay={openReplay}/>}
         {page.id === "methodology" && <Methodology benchmark={data}/>}
-        {page.id === "model-evaluation" && <ModelEvaluation/>}
+        {page.id === "model-evaluation" && <>
+          <ModelImpact initialSpeed={speed} initialPolicy={policy} inspect={(controller,kmh,number)=>{
+            setLegacy(false);
+            setPolicy(controller);
+            setSpeed(kmh);
+            setRng(number);
+            setReplay(prev=>({id:"",time:0,revision:prev.revision+1}));
+            navigate("events");
+          }}/>
+          <details className="more"><summary>Random Forest training metrics and model details</summary>
+            <ModelEvaluation/>
+          </details>
+        </>}
         <div hidden={page.id !== "simulation-control"}><SimulationControl/></div>
         <footer className="workspace-footer"><span><Radio size={13}/>MOBI-HO Lab</span><span>AIORI-3 <i/> PS-016</span></footer>
       </div>
